@@ -1,0 +1,30 @@
+name: Serialized JSON Input Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_config:
+        description: 'Serialized JSON configuration object'
+        required: true
+        default: '{"region":"ap-south-1","replicas":2,"canary":false}'
+        type: string
+
+jobs:
+  parse-and-deploy:
+    name: Parse JSON & Execute
+    runs-on: ubuntu-latest
+    env:
+      # Safe pattern: pass raw user input via env var to prevent shell injection
+      RAW_CONFIG: ${{ inputs.deploy_config }}
+    steps:
+      - name: Extract fields using GitHub fromJSON()
+        run: |
+          echo "Target Region: ${{ fromJSON(inputs.deploy_config).region }}"
+          echo "Replicas: ${{ fromJSON(inputs.deploy_config).replicas }}"
+          echo "Canary Enabled: ${{ fromJSON(inputs.deploy_config).canary }}"
+
+      - name: Parse using jq in shell
+        run: |
+          REGION=$(echo "$RAW_CONFIG" | jq -r '.region')
+          REPLICAS=$(echo "$RAW_CONFIG" | jq -r '.replicas')
+          echo "Deploying $REPLICAS instances to $REGION..."
