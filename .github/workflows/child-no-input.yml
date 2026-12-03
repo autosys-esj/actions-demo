@@ -1,0 +1,12 @@
+name: Child 1 - Environment Check (No Input)
+
+on:
+  workflow_call:
+
+jobs:
+  check-env:
+    name: Verify Runner Environment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run environment check
+        run: echo "Child 1 (Root, No Input) executed successfully at $(date -u)"
