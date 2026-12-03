@@ -1,0 +1,22 @@
+name: Parent 3 - Mixed (Root No-Input + Subfolder Serialized JSON)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_config:
+        description: 'Serialized JSON config forwarded to Child 3'
+        required: true
+        default: '{"environment":"prod","region":"us-east-1","strict_mode":true}'
+        type: string
+
+jobs:
+  call-no-input-child:
+    name: Step 1 - Invoke Child 1 (Root No Input)
+    uses: ./.github/workflows/child-no-input.yml
+
+  call-input-child:
+    name: Step 2 - Invoke Child 3 (Subfolder Serialized JSON)
+    needs: [ call-no-input-child ]
+    uses: ./.github/workflows/nested-children/child-serialized-input.yml
+    with:
+      deploy_config: ${{ inputs.deploy_config }}
