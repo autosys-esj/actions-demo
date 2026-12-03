@@ -1,0 +1,35 @@
+name: Parent 1 - Both Input-Accepting Children
+
+on:
+  workflow_dispatch:
+    inputs:
+      service_name:
+        description: 'Microservice to deploy'
+        required: true
+        default: 'billing-api'
+        type: string
+      replicas:
+        description: 'Number of instances'
+        required: false
+        default: '2'
+        type: string
+      deploy_config:
+        description: 'Serialized JSON config forwarded to Child 3'
+        required: true
+        default: '{"environment":"qa","region":"ap-south-1","strict_mode":true}'
+        type: string
+
+jobs:
+  call-scalar-child:
+    name: Step 1 - Invoke Child 2 (Subfolder Scalar Input)
+    uses: ./.github/workflows/nested-children/child-scalar-input.yml
+    with:
+      service_name: ${{ inputs.service_name }}
+      replicas: ${{ fromJSON(inputs.replicas) }}
+
+  call-serialized-child:
+    name: Step 2 - Invoke Child 3 (Subfolder Serialized JSON)
+    needs: [ call-scalar-child ]
+    uses: ./.github/workflows/nested-children/child-serialized-input.yml
+    with:
+      deploy_config: ${{ inputs.deploy_config }}
