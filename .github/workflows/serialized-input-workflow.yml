@@ -1,0 +1,32 @@
+name: Serialized JSON Input Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_config:
+        description: 'Serialized JSON object passed as an escaped string'
+        required: true
+        default: '{"service":"billing-api","region":"ap-south-1","replicas":2,"canary":false,"targets":["node-01","node-02"]}'
+        type: string
+
+jobs:
+  process-serialized-json:
+    name: Deserialize & Execute
+    runs-on: ubuntu-latest
+    env:
+      # Pass raw input via environment variable to prevent shell injection
+      RAW_CONFIG: ${{ inputs.deploy_config }}
+    steps:
+      - name: Extract fields using GitHub fromJSON()
+        run: |
+          echo "Service: ${{ fromJSON(inputs.deploy_config).service }}"
+          echo "Region: ${{ fromJSON(inputs.deploy_config).region }}"
+          echo "Replicas: ${{ fromJSON(inputs.deploy_config).replicas }}"
+          echo "Canary Enabled: ${{ fromJSON(inputs.deploy_config).canary }}"
+          echo "Primary Target: ${{ fromJSON(inputs.deploy_config).targets[0] }}"
+
+      - name: Validate & parse full JSON with jq
+        run: |
+          echo "$RAW_CONFIG" | jq empty
+          echo "All target hosts:"
+          echo "$RAW_CONFIG" | jq -r '.targets[]'
