@@ -1,4 +1,4 @@
-name: Parent 1 - Both Input-Accepting Children
+name: Parent 1 - Both Input-Accepting Composite Children
 
 on:
   workflow_dispatch:
@@ -22,14 +22,26 @@ on:
 jobs:
   call-scalar-child:
     name: Step 1 - Invoke Child 2 (Subfolder Scalar Input)
-    uses: ./.github/workflows/nested-children/child-scalar-input.yml
-    with:
-      service_name: ${{ inputs.service_name }}
-      replicas: ${{ fromJSON(inputs.replicas) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run child-scalar-input
+        uses: ./.github/actions/nested-children/child-scalar-input
+        with:
+          service_name: ${{ inputs.service_name }}
+          replicas: ${{ inputs.replicas }}
 
   call-serialized-child:
     name: Step 2 - Invoke Child 3 (Subfolder Serialized JSON)
     needs: [ call-scalar-child ]
-    uses: ./.github/workflows/nested-children/child-serialized-input.yml
-    with:
-      deploy_config: ${{ inputs.deploy_config }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run child-serialized-input
+        uses: ./.github/actions/nested-children/child-serialized-input
+        with:
+          deploy_config: ${{ inputs.deploy_config }}
