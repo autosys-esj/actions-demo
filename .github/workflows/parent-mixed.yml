@@ -1,4 +1,4 @@
-name: Parent 3 - Mixed (Root No-Input + Subfolder Serialized JSON)
+name: Parent 3 - Mixed (Root No-Input + Subfolder Serialized Composite)
 
 on:
   workflow_dispatch:
@@ -10,13 +10,19 @@ on:
         type: string
 
 jobs:
-  call-no-input-child:
+call-no-input-child:
     name: Step 1 - Invoke Child 1 (Root No Input)
     uses: ./.github/workflows/child-no-input.yml
 
   call-input-child:
-    name: Step 2 - Invoke Child 3 (Subfolder Serialized JSON)
+    name: Step 2 - Invoke Child 3 (Subfolder Serialized Composite)
     needs: [ call-no-input-child ]
-    uses: ./.github/workflows/nested-children/child-serialized-input.yml
-    with:
-      deploy_config: ${{ inputs.deploy_config }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run child-serialized-input
+        uses: ./.github/actions/nested-children/child-serialized-input
+        with:
+          deploy_config: ${{ inputs.deploy_config }}
