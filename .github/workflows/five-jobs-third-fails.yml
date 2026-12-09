@@ -1,0 +1,58 @@
+name: Five Jobs - Third Job Fails
+
+on:
+  workflow_dispatch:
+    inputs:
+      fail_job_3:
+        description: 'Set to "true" to fail Job 3 (set to "false" when testing rerun)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+jobs:
+  job-1:
+    name: Job 1 - Initialize & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Job 1
+        run: echo "Job 1 succeeded at $(date -u)"
+
+  job-2:
+    name: Job 2 - Build Package
+    needs: [ job-1 ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Job 2
+        run: echo "Job 2 succeeded at $(date -u)"
+
+  job-3:
+    name: Job 3 - Deploy (Simulated Failure)
+    needs: [ job-2 ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Job 3
+        run: |
+          if [ "${{ inputs.fail_job_3 }}" == "true" ]; then
+            echo "::error::Simulated failure in Job 3!"
+            exit 1
+          fi
+          echo "Job 3 succeeded at $(date -u)"
+
+  job-4:
+    name: Job 4 - Integration Tests
+    needs: [ job-3 ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Job 4
+        run: echo "Job 4 succeeded at $(date -u)"
+
+  job-5:
+    name: Job 5 - Finalize & Notify
+    needs: [ job-4 ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Job 5
+        run: echo "Job 5 succeeded at $(date -u)"
